@@ -189,6 +189,9 @@ func ruleMatchesView(rule config.DispatchRule, view dispatchView) bool {
 	if when.Chat != "" && when.Chat != view.Chat {
 		return false
 	}
+	if when.ChatPrefix != "" && !strings.HasPrefix(view.Chat, when.ChatPrefix) {
+		return false
+	}
 	if when.Topic != "" && when.Topic != view.Topic {
 		return false
 	}
@@ -249,6 +252,7 @@ func normalizeDispatchSelector(selector config.DispatchSelector) config.Dispatch
 	selector.Account = NormalizeAccountID(selector.Account)
 	selector.Space = strings.ToLower(strings.TrimSpace(selector.Space))
 	selector.Chat = strings.ToLower(strings.TrimSpace(selector.Chat))
+	selector.ChatPrefix = strings.ToLower(strings.TrimSpace(selector.ChatPrefix))
 	selector.Topic = strings.ToLower(strings.TrimSpace(selector.Topic))
 	selector.Sender = strings.ToLower(strings.TrimSpace(selector.Sender))
 	return selector
@@ -259,6 +263,7 @@ func selectorHasAnyConstraint(selector config.DispatchSelector) bool {
 		strings.TrimSpace(selector.Account) != "" ||
 		strings.TrimSpace(selector.Space) != "" ||
 		strings.TrimSpace(selector.Chat) != "" ||
+		strings.TrimSpace(selector.ChatPrefix) != "" ||
 		strings.TrimSpace(selector.Topic) != "" ||
 		strings.TrimSpace(selector.Sender) != "" ||
 		selector.Mentioned != nil
