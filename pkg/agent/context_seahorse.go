@@ -56,11 +56,19 @@ func newSeahorseContextManager(_ json.RawMessage, al *AgentLoop) (ContextManager
 	al.RegisterTool(seahorse.NewGrepTool(retrieval))
 	al.RegisterTool(seahorse.NewExpandTool(retrieval))
 
-	// Bootstrap all existing sessions at startup
-	if agent.Sessions != nil {
+	// Bootstrap all existing sessions at startup. Routed (non-default)
+	// agents keep their own session stores, so bootstrap every registered
+	// agent's store instead of only the default one.
+	if al.registry != nil {
 		ctx := context.Background()
-		for _, sessionKey := range agent.Sessions.ListSessions() {
-			mgr.bootstrapSession(ctx, sessionKey)
+		for _, agentID := range al.registry.ListAgentIDs() {
+			a, ok := al.registry.GetAgent(agentID)
+			if !ok || a == nil || a.Sessions == nil {
+				continue
+			}
+			for _, sessionKey := range a.Sessions.ListSessions() {
+				mgr.bootstrapSession(ctx, a.Sessions, sessionKey)
+			}
 		}
 	}
 
@@ -178,13 +186,15 @@ func (m *seahorseContextManager) Clear(ctx context.Context, sessionKey string) e
 	return nil
 }
 
-// bootstrapSession reconciles JSONL session history into seahorse SQLite.
-func (m *seahorseContextManager) bootstrapSession(ctx context.Context, sessionKey string) {
-	if m.sessions == nil {
+// bootstrapSession reconciles an agent's JSONL session history into seahorse
+// SQLite. Routed agents keep their own stores, so the store is passed in
+// rather than assumed to be the default agent's.
+func (m *seahorseContextManager) bootstrapSession(ctx context.Context, sessions session.SessionStore, sessionKey string) {
+	if sessions == nil {
 		return
 	}
 
-	history := m.sessions.GetHistory(sessionKey)
+	history := sessions.GetHistory(sessionKey)
 	if len(history) == 0 {
 		return
 	}
