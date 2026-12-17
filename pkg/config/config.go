@@ -338,13 +338,17 @@ type DispatchRule struct {
 }
 
 type DispatchSelector struct {
-	Channel   string `json:"channel,omitempty"`
-	Account   string `json:"account,omitempty"`
-	Space     string `json:"space,omitempty"`
-	Chat      string `json:"chat,omitempty"`
-	Topic     string `json:"topic,omitempty"`
-	Sender    string `json:"sender,omitempty"`
-	Mentioned *bool  `json:"mentioned,omitempty"`
+	Channel string `json:"channel,omitempty"`
+	Account string `json:"account,omitempty"`
+	Space   string `json:"space,omitempty"`
+	Chat    string `json:"chat,omitempty"`
+	// ChatPrefix matches when the normalized chat string starts with it.
+	// Exact Chat and ChatPrefix are ANDed when both are set on one rule;
+	// prefer one or the other per rule for clarity.
+	ChatPrefix string `json:"chat_prefix,omitempty"`
+	Topic      string `json:"topic,omitempty"`
+	Sender     string `json:"sender,omitempty"`
+	Mentioned  *bool  `json:"mentioned,omitempty"`
 }
 
 type SessionConfig struct {

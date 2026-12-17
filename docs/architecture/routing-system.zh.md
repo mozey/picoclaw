@@ -69,6 +69,7 @@ type ResolvedRoute struct {
 | `account` | 归一化后的 account ID |
 | `space` | `<space_type>:<space_id>` |
 | `chat` | `<chat_type>:<chat_id>` |
+| `chat_prefix` | `<chat_type>:<chat_id>` 的前缀匹配 |
 | `topic` | `topic:<topic_id>` |
 | `sender` | 小写 canonical sender ID |
 | `mentioned` | 直接来自 inbound context 的布尔值 |
@@ -86,6 +87,14 @@ type ResolvedRoute struct {
           "when": {
             "channel": "telegram",
             "chat": "group:-100123"
+          }
+        },
+        {
+          "name": "pico-alpha-domain",
+          "agent": "alpha",
+          "when": {
+            "channel": "pico",
+            "chat_prefix": "direct:pico:d-alpha:"
           }
         },
         {
@@ -112,7 +121,7 @@ type ResolvedRoute struct {
 3. 构建归一化后的 dispatch view。
 4. 按顺序扫描 `agents.dispatch.rules`。
 5. 没有任何约束条件的 rule 会被跳过。
-6. 第一个所有 selector 字段都精确匹配的 rule 胜出。
+6. 第一个所有 selector 字段都匹配的 rule 胜出（`chat_prefix` 按前缀匹配，其余字段精确匹配）。
 7. 如果没有 rule 匹配，则回退到默认 agent。
 
 这带来几个重要结论：
@@ -121,6 +130,7 @@ type ResolvedRoute struct {
 - rule 顺序本身就是优先级
 - 指向无效 agent 的 rule 最终会回退到默认 agent
 - sender 匹配看到的是经过 `identity_links` 归一化后的身份
+- `chat_prefix` 按前缀匹配；同一条 rule 同时设置 `chat` 和 `chat_prefix` 时两者都必须满足
 
 ## 默认 Agent 解析
 

@@ -70,6 +70,7 @@ Each field is normalized to the exact shape expected by rule matching.
 | `account` | normalized account ID |
 | `space` | `<space_type>:<space_id>` |
 | `chat` | `<chat_type>:<chat_id>` |
+| `chat_prefix` | prefix match on `<chat_type>:<chat_id>` |
 | `topic` | `topic:<topic_id>` |
 | `sender` | lowercased canonical sender ID |
 | `mentioned` | boolean copied from inbound context |
@@ -87,6 +88,14 @@ This means dispatch rules must match the normalized shape, for example:
           "when": {
             "channel": "telegram",
             "chat": "group:-100123"
+          }
+        },
+        {
+          "name": "pico-alpha-domain",
+          "agent": "alpha",
+          "when": {
+            "channel": "pico",
+            "chat_prefix": "direct:pico:d-alpha:"
           }
         },
         {
@@ -113,7 +122,7 @@ This means dispatch rules must match the normalized shape, for example:
 3. Build the normalized dispatch view.
 4. Scan `agents.dispatch.rules` in order.
 5. Skip rules with no constraints at all.
-6. Return the first rule whose selector fields all match exactly.
+6. Return the first rule whose selector fields all match (`chat_prefix` matches as a prefix; every other field matches exactly).
 7. If no rule matches, fall back to the default agent.
 
 Important consequences:
@@ -122,6 +131,7 @@ Important consequences:
 - there is no score or priority field beyond list order
 - invalid target agent IDs fall back to the default agent
 - sender matching can see canonical identities produced by `identity_links`
+- `chat_prefix` matches by prefix; when a rule sets both `chat` and `chat_prefix`, both must match
 
 ## Default Agent Resolution
 
